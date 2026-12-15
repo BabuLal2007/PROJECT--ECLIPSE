@@ -155,27 +155,50 @@
     </div>
 
     <!-- TOUCH CONTROLS (Visible on touch devices or when enabled in settings) -->
-    <div id="touch-controls" class="hidden">
-      <div class="touch-left">
-        <button class="tbtn" data-key="left">◀</button>
-        <button class="tbtn" data-key="right">▶</button>
+    <div id="touch-controls" class="hidden" aria-label="Touch controls">
+      <div class="touch-side touch-move-side">
+        <div class="touch-stick-wrap">
+          <div class="touch-stick-label">MOVE</div>
+          <div class="touch-stick" data-stick="move" aria-label="Move joystick">
+            <div class="touch-stick-ring"></div>
+            <div class="touch-stick-knob" data-stick-knob="move"></div>
+          </div>
+        </div>
+        <div class="touch-utility-col">
+          <button class="tbtn sm util" data-action="interact" aria-label="Interact">USE</button>
+          <button class="tbtn sm util" data-action="reload" aria-label="Reload">RLD</button>
+          <button class="tbtn sm util" data-action="weapon" aria-label="Switch weapon">WPN</button>
+        </div>
       </div>
-      <div class="touch-right">
-        <div class="touch-row">
-          <button class="tbtn sm" data-key="interact">USE</button>
-          <button class="tbtn sm" data-key="scan">SCN</button>
-          <button class="tbtn sm" data-key="weapon">WPN</button>
-          <button class="tbtn sm" data-key="reload">RLD</button>
-          <button class="tbtn sm" data-key="pause">❚❚</button>
+
+      <div class="touch-side touch-aim-side">
+        <div class="touch-actions-main">
+          <button class="tbtn action jump" data-action="jump" aria-label="Jump">JUMP</button>
+          <button class="tbtn action fire" data-action="fire" aria-label="Fire">FIRE</button>
+          <button class="tbtn action dodge" data-action="dodge" aria-label="Dodge">DASH</button>
         </div>
-        <div class="touch-row">
-          <button class="tbtn" data-key="dodge">DASH</button>
-          <button class="tbtn" data-key="shield">SHLD</button>
-          <button class="tbtn" data-key="melee">BLD</button>
-          <button class="tbtn" data-key="ability">EMP</button>
-          <button class="tbtn" data-key="jump">JUMP</button>
-          <button class="tbtn fire" data-key="fire">FIRE</button>
+        <div class="touch-actions-secondary">
+          <button class="tbtn sm action" data-action="melee" aria-label="Melee">BLD</button>
+          <button class="tbtn sm action" data-action="ability" aria-label="EMP ability">EMP</button>
+          <button class="tbtn sm action" data-action="shield" aria-label="Shield">SHLD</button>
+          <button class="tbtn sm action" data-action="scan" aria-label="Scanner">SCN</button>
+          <button class="tbtn sm util" data-action="pause" aria-label="Pause">II</button>
         </div>
+        <div class="touch-stick-wrap aim">
+          <div class="touch-stick-label">AIM</div>
+          <div class="touch-stick aim" data-stick="aim" aria-label="Aim joystick">
+            <div class="touch-stick-ring"></div>
+            <div class="touch-stick-crosshair"></div>
+            <div class="touch-stick-knob" data-stick-knob="aim"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="rotate-hint" class="rotate-hint hidden" aria-hidden="true">
+      <div class="rotate-card">
+        <div class="rotate-title">ROTATE DEVICE</div>
+        <div class="rotate-text">Landscape mode is recommended for PROJECT: ECLIPSE mobile gameplay.</div>
       </div>
     </div>
 

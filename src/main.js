@@ -1,4 +1,4 @@
-import { AssetLoader } from "./core/AssetLoader.js";
+﻿import { AssetLoader } from "./core/AssetLoader.js";
 import { Input } from "./core/Input.js";
 import { AudioEngine } from "./core/AudioEngine.js";
 import { SaveSystem, defaultSaveState } from "./core/SaveSystem.js";
@@ -165,6 +165,7 @@ class EclipseGame {
         this.audio.setVolumes(s);
         SaveSystem.writeSettings(s);
         if (this.world?.camera) this.world.camera.shakeEnabled = s.screenShake;
+        this.input.setTouchOptions(s);
         this.ui.updateTouchVisibility(s, this.input.isTouchDevice, this.mode === "playing");
       });
     };
@@ -189,7 +190,7 @@ class EclipseGame {
           this.settings.language = this.settings.language === "hi" ? "en" : "hi";
           this.ui.setLanguage(this.settings.language);
           SaveSystem.writeSettings(this.settings);
-          this.ui.showToast(this.settings.language === "hi" ? "भाषा: हिन्दी" : "LANGUAGE: ENGLISH");
+          this.ui.showToast(this.settings.language === "hi" ? "à¤­à¤¾à¤·à¤¾: à¤¹à¤¿à¤¨à¥à¤¦à¥€" : "LANGUAGE: ENGLISH");
         }
         else if (act === "fullscreen") this.toggleFullscreen();
       };
@@ -270,6 +271,7 @@ class EclipseGame {
     this.audio.setAmbience(ambRegion);
     this.ui.showScreen("game");
     this.ui.updateTouchVisibility(this.settings, this.input.isTouchDevice, true);
+    this.input.setTouchOptions(this.settings);
 
     if (showIntro && ch.introCinematic) {
       this.mode = "cinematic";
@@ -334,6 +336,7 @@ class EclipseGame {
         SaveSystem.writeSettings(s);
         this.world.camera.shakeEnabled = s.screenShake;
         this.ui.updateTouchVisibility(s, this.input.isTouchDevice, true);
+      if (!(s.touchControls === 'on' || (s.touchControls === 'auto' && this.input.isTouchDevice))) this.input.resetTouchInputs();
       }, () => { this.mode = "playing"; this.audio.setPaused(false); }),
       onOpenControls: () => this.ui.openControlsModal(() => { this.mode = "playing"; this.audio.setPaused(false); }),
       onRestartChapter: () => this.startChapter(this.chapter.id, false),
@@ -366,6 +369,7 @@ class EclipseGame {
     this.audio.stopSpeech();
     this.ui.closeModal();
     this.ui.updateTouchVisibility(this.settings, this.input.isTouchDevice, false);
+    this.input.resetTouchInputs();
     this.ui.refreshMainMenu(this.saveData);
     this.ui.showScreen("menu");
     this.audio.setMusic("menu");
@@ -446,7 +450,7 @@ class EclipseGame {
       if (dist < 240 && Math.abs(ang - dirAngle) < 0.22 && !this.player.dead) {
         if (!sc.alerted) {
           sc.alerted = true;
-          this.ui.showToast("⚠ SECURITY CAMERA ALERT — TURRETS TARGETING!");
+          this.ui.showToast("âš  SECURITY CAMERA ALERT â€” TURRETS TARGETING!");
           for (const e of this.enemies) {
             if (!e.dead && Math.abs(e.x - sc.x) < 620) e.state = "chase";
           }
@@ -596,7 +600,7 @@ class EclipseGame {
     } else if (it.type === "exit") {
       const gateBlocked = this.world.doors.some((d) => !d.open && Math.abs(d.x - it.x) < 220);
       if (gateBlocked) {
-        this.ui.showToast("GATE LOCKED — COMPLETE SECTOR OBJECTIVE");
+        this.ui.showToast("GATE LOCKED â€” COMPLETE SECTOR OBJECTIVE");
         return;
       }
       const nextCh = this.chapter.id + 1;
@@ -832,7 +836,7 @@ class EclipseGame {
       this.bossTriggered = true;
       this.boss = new Boss(bt.bossId, bt.spawnX, bt.spawnY, bt.arenaMinX, bt.arenaMaxX);
       this.audio.setMusic("boss");
-      this.ui.showToast(`⚠ WARNING: ${this.boss.def.name} ENGAGED`);
+      this.ui.showToast(`âš  WARNING: ${this.boss.def.name} ENGAGED`);
       if (bt.introDlg) this.ui.startDialogue(bt.introDlg);
     }
 
@@ -862,3 +866,8 @@ window.addEventListener("DOMContentLoaded", () => {
   window.__ECLIPSE_GAME__ = game;
   game.init();
 });
+
+
+
+
+

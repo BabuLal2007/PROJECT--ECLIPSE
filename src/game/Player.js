@@ -183,13 +183,19 @@ export class Player {
 
     const moveDir = (input.right() ? 1 : 0) - (input.left() ? 1 : 0);
 
-    // Mouse / Touch aiming
+    // Aiming (desktop mouse/keyboard, or mobile virtual aim joystick).
     const camOff = world.camera.getOffset();
     const centerX = this.x + this.w * 0.5;
     const centerY = this.y + this.h * 0.42;
-    const usingTouch = input.isTouchDevice || callbacks.touchMode === "on";
-    if (usingTouch) {
-      if (moveDir !== 0 && this.dodgeTimer <= 0) this.facing = moveDir;
+    const touchMode = callbacks.touchMode === "on" || (callbacks.touchMode === "auto" && input.isTouchDevice);
+    const hasTouchAim = typeof input.hasTouchAim === "function" && input.hasTouchAim();
+    if (hasTouchAim) {
+      // Right-side virtual aim joystick controls gun direction (up/down/diagonal supported).
+      this.aimAngle = input.getTouchAimAngle(this.aimAngle);
+      if (this.dodgeTimer <= 0) this.facing = Math.cos(this.aimAngle) >= 0 ? 1 : -1;
+    } else if (touchMode) {
+      // Touch controls visible but aim joystick not actively aimed: keep aim aligned to facing/movement.
+      if (this.dodgeTimer <= 0 && !input.fireHeld() && moveDir !== 0) this.facing = moveDir;
       this.aimAngle = this.facing > 0 ? 0 : Math.PI;
     } else {
       const worldMouseX = input.mouse.x + camOff.x;

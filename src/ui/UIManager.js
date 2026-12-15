@@ -88,6 +88,24 @@ export class UIManager {
   updateTouchVisibility(settings, isTouchDevice, inGame) {
     const show = inGame && (settings.touchControls === "on" || (settings.touchControls === "auto" && isTouchDevice));
     this.touchControls.classList.toggle("hidden", !show);
+    this.applyTouchSettings(settings);
+    this._updateRotateHint(settings, isTouchDevice, inGame);
+  }
+
+  applyTouchSettings(settings) {
+    const root = this.touchControls;
+    if (!root) return;
+    root.style.setProperty("--touch-scale", String(settings.buttonSize ?? 1));
+    root.style.setProperty("--touch-opacity", String(settings.buttonOpacity ?? 0.82));
+    root.classList.toggle("left-handed", !!settings.leftHanded);
+  }
+
+  _updateRotateHint(settings, isTouchDevice, inGame) {
+    const hint = document.getElementById("rotate-hint");
+    if (!hint) return;
+    const showTouch = inGame && (settings.touchControls === "on" || (settings.touchControls === "auto" && isTouchDevice));
+    const portrait = window.matchMedia && window.matchMedia("(orientation: portrait)").matches && window.innerWidth < 900;
+    hint.classList.toggle("hidden", !(showTouch && portrait));
   }
 
   refreshMainMenu(saveData) {
@@ -395,7 +413,7 @@ export class UIManager {
             <span>${str.langLabel}</span>
             <select id="s-lang" class="tac-btn" style="padding:4px 8px">
               <option value="en" ${settings.language !== "hi" ? "selected" : ""}>ENGLISH</option>
-              <option value="hi" ${settings.language === "hi" ? "selected" : ""}>हिन्दी (HINDI)</option>
+              <option value="hi" ${settings.language === "hi" ? "selected" : ""}>HINDI</option>
             </select>
           </label>
           <label class="row-between" style="margin-bottom:10px">
@@ -417,13 +435,34 @@ export class UIManager {
           <button id="s-test-audio" class="tac-btn" style="width:100%;margin-top:8px">${str.testAudio}</button>
           <button id="s-fs" class="tac-btn primary" style="width:100%;margin-top:8px">${str.toggleFs}</button>
         </div>
+        <div class="sub-card">
+          <div class="cyan" style="margin-bottom:10px">MOBILE CONTROLS</div>
+          <label class="row-between"><span>Joystick Sensitivity</span><span id="v-jsens" class="cyan">${Math.round((settings.joystickSensitivity ?? 1) * 100)}%</span></label>
+          <input id="s-jsens" type="range" min="50" max="180" value="${Math.round((settings.joystickSensitivity ?? 1) * 100)}" style="width:100%" />
+          <label class="row-between" style="margin-top:8px"><span>Aim Sensitivity</span><span id="v-asens" class="cyan">${Math.round((settings.aimSensitivity ?? 1) * 100)}%</span></label>
+          <input id="s-asens" type="range" min="50" max="180" value="${Math.round((settings.aimSensitivity ?? 1) * 100)}" style="width:100%" />
+          <label class="row-between" style="margin-top:8px"><span>Button Size</span><span id="v-bsize" class="cyan">${Math.round((settings.buttonSize ?? 1) * 100)}%</span></label>
+          <input id="s-bsize" type="range" min="80" max="140" value="${Math.round((settings.buttonSize ?? 1) * 100)}" style="width:100%" />
+          <label class="row-between" style="margin-top:8px"><span>Button Opacity</span><span id="v-bop" class="cyan">${Math.round((settings.buttonOpacity ?? 0.82) * 100)}%</span></label>
+          <input id="s-bop" type="range" min="35" max="100" value="${Math.round((settings.buttonOpacity ?? 0.82) * 100)}" style="width:100%" />
+          <label class="row-between" style="margin-top:10px">
+            <span>Left-Handed Layout</span>
+            <input id="s-lefty" type="checkbox" ${settings.leftHanded ? "checked" : ""} />
+          </label>
+          <label class="row-between" style="margin-top:10px">
+            <span>Haptic Feedback</span>
+            <input id="s-haptics" type="checkbox" ${settings.haptics !== false ? "checked" : ""} />
+          </label>
+          <button id="s-reset-mobile" class="tac-btn" style="width:100%;margin-top:10px">RESET MOBILE CONTROLS</button>
+        </div>
       </div>
     `, (root) => {
       const bindSlider = (id, vid, key) => {
         const el = root.querySelector(id);
+        if (!el) return;
         el.oninput = () => {
           settings[key] = Number(el.value) / 100;
-          root.querySelector(vid).textContent = `${el.value}%`;
+          const vv = root.querySelector(vid); if (vv) vv.textContent = `${el.value}%`;
           onSave(settings);
         };
       };
@@ -431,16 +470,42 @@ export class UIManager {
       bindSlider("#s-music", "#v-music", "music");
       bindSlider("#s-sfx", "#v-sfx", "sfx");
       bindSlider("#s-voice", "#v-voice", "voice");
-      root.querySelector("#s-lang").onchange = (e) => { settings.language = e.target.value; this.setLanguage(settings.language); onSave(settings); };
-      root.querySelector("#s-mute").onchange = (e) => { settings.muted = e.target.checked; onSave(settings); };
-      root.querySelector("#s-shake").onchange = (e) => { settings.screenShake = e.target.checked; onSave(settings); };
-      root.querySelector("#s-touch").onchange = (e) => { settings.touchControls = e.target.value; onSave(settings); };
-      root.querySelector("#s-test-audio").onclick = () => { this.audio.runAudioTest(); };
-      root.querySelector("#s-fs").onclick = () => {
-        const el = document.getElementById("game-shell") || document.documentElement;
-        if (!document.fullscreenElement) el.requestFullscreen?.().catch(() => {});
-        else document.exitFullscreen?.().catch(() => {});
+      bindSlider("#s-jsens", "#v-jsens", "joystickSensitivity");
+      bindSlider("#s-asens", "#v-asens", "aimSensitivity");
+      bindSlider("#s-bsize", "#v-bsize", "buttonSize");
+      bindSlider("#s-bop", "#v-bop", "buttonOpacity");
+      const mute = root.querySelector("#s-mute");
+      mute.onchange = () => { settings.muted = mute.checked; onSave(settings); };
+      const shake = root.querySelector("#s-shake");
+      shake.onchange = () => { settings.screenShake = shake.checked; onSave(settings); };
+      const touch = root.querySelector("#s-touch");
+      touch.onchange = () => { settings.touchControls = touch.value; onSave(settings); };
+      const langSel = root.querySelector("#s-lang");
+      if (langSel) langSel.onchange = () => { settings.language = langSel.value; onSave(settings); };
+      const lefty = root.querySelector("#s-lefty");
+      if (lefty) lefty.onchange = () => { settings.leftHanded = lefty.checked; onSave(settings); };
+      const haptics = root.querySelector("#s-haptics");
+      if (haptics) haptics.onchange = () => { settings.haptics = haptics.checked; onSave(settings); };
+      const resetMobile = root.querySelector("#s-reset-mobile");
+      if (resetMobile) resetMobile.onclick = () => {
+        settings.joystickSensitivity = 1.0;
+        settings.aimSensitivity = 1.0;
+        settings.buttonSize = 1.0;
+        settings.buttonOpacity = 0.82;
+        settings.leftHanded = false;
+        settings.haptics = true;
+        settings.touchControls = "auto";
+        onSave(settings);
+        this.closeModal();
+        this.openSettingsModal(settings, onSave, onClose);
       };
+      root.querySelector("#s-test-audio").onclick = () => {
+        this.audio.unlock();
+        this.audio.playSfx("ui");
+        this.audio.playVoice?.("kael", "Understood.", { interrupt: true });
+        this.showToast("Audio test played.");
+      };
+      root.querySelector("#s-fs").onclick = () => { this.audio.unlock(); toggleFullscreen(); };
       root.querySelector("#m-close").onclick = () => { this.closeModal(); if (onClose) onClose(); };
     });
   }

@@ -1,4 +1,4 @@
-const SAVE_KEY = "project_eclipse_save_v1";
+﻿const SAVE_KEY = "project_eclipse_save_v1";
 const SETTINGS_KEY = "project_eclipse_settings_v1";
 
 export function defaultSaveState() {
@@ -43,7 +43,14 @@ export function defaultSettings() {
     muted: false,
     touchControls: "auto",
     screenShake: true,
-    language: "en"
+    language: "en",
+    // Mobile/touch controls
+    joystickSensitivity: 1.0,
+    aimSensitivity: 1.0,
+    buttonSize: 1.0,
+    buttonOpacity: 0.82,
+    leftHanded: false,
+    haptics: true
   };
 }
 
