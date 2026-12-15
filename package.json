@@ -1,0 +1,11 @@
+{
+  "name": "project-eclipse",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "PROJECT: ECLIPSE — 2D Sci-Fi Action-Adventure Campaign",
+  "private": true,
+  "scripts": {
+    "start": "powershell -ExecutionPolicy Bypass -File scripts/serve.ps1",
+    "process-assets": "powershell -ExecutionPolicy Bypass -File scripts/process_assets.ps1"
+  }
+}

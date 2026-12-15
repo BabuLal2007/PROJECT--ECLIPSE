@@ -1,0 +1,27 @@
+﻿# OS / editor
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/
+
+# Dependencies / temp
+node_modules/
+.tmp/
+temp/
+*.tmp
+
+# Local backup/debug artifacts
+*.before_voice_fix.*
+*.bak
+diag_*.mjs
+
+# Large non-runtime source/reference dumps (do not publish)
+scifi/
+PROJECT_ECLIPSE_ASSETS/
+
+# Local env/secrets
+.env
+.env.*
+*.pem
+*.key

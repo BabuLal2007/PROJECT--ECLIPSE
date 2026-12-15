@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PROJECT: ECLIPSE — 2D Sci-Fi Action-Adventure</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23090d11'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%233de8ff' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='8' fill='%233de8ff'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles/eclipse.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <canvas id="game-canvas" width="1920" height="1080"></canvas>
+
+    <!-- LOADING OVERLAY -->
+    <div id="loading-screen" class="overlay-screen active">
+      <div class="eclipse-panel loading-box">
+        <div class="panel-eyebrow">NOVA-7 TELEMETRY LINK // YEAR 2489</div>
+        <h1 class="eclipse-title">PROJECT: <span class="cyan">ECLIPSE</span></h1>
+        <p class="tagline">THE SIGNAL WAS NEVER A WARNING. IT WAS A LOCK.</p>
+        <div class="progress-track">
+          <div id="loading-bar" class="progress-fill" style="width: 0%"></div>
+        </div>
+        <div id="loading-status" class="mono-dim">Initializing tactical subsystems...</div>
+      </div>
+    </div>
+
+    <!-- MAIN MENU -->
+    <div id="main-menu" class="overlay-screen">
+      <div class="menu-backdrop"></div>
+      <div class="menu-layout">
+      <div class="menu-brand">
+        <div id="menu-eyebrow" class="panel-eyebrow">DEEP-SPACE RECONNAISSANCE // PROTOCOL ECLIPSE</div>
+        <h1 class="eclipse-title big">PROJECT: <span class="cyan">ECLIPSE</span></h1>
+        <p id="menu-tagline" class="tagline">THE SIGNAL WAS NEVER A WARNING. IT WAS A LOCK.</p>
+      </div>
+        <div class="eclipse-panel menu-card">
+          <div id="menu-header" class="panel-header">COMMAND // MAIN MENU</div>
+          <div class="menu-buttons">
+            <button id="btn-continue" class="tac-btn primary" disabled>CONTINUE CAMPAIGN</button>
+            <button id="btn-new-game" class="tac-btn">NEW CAMPAIGN</button>
+            <button id="btn-chapters" class="tac-btn">CHAPTER SELECT</button>
+            <button id="btn-controls" class="tac-btn">CONTROLS &amp; BRIEFING</button>
+            <button id="btn-settings" class="tac-btn">SETTINGS</button>
+            <button id="btn-lang" class="tac-btn">LANGUAGE: ENGLISH (हिन्दी)</button>
+            <button id="btn-fullscreen" class="tac-btn">FULLSCREEN [F11]</button>
+            <button id="btn-asset-studio" class="tac-btn">ASSET CLEANUP STUDIO</button>
+            <button id="btn-credits" class="tac-btn">CREDITS</button>
+          </div>
+          <div id="continue-meta" class="mono-dim menu-save-meta">No active deployment log detected.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- IN-GAME HUD -->
+    <div id="hud-layer" class="hidden">
+      <!-- Top Left: HP, EN, Chapter -->
+      <div class="hud-top-left">
+        <div class="hud-box">
+          <div class="hud-box-title">
+            <span id="hud-vit-label">01 // VITALITY</span>
+            <span id="hud-hp-text" class="cyan">HP 100 / 100</span>
+          </div>
+          <div id="hud-hp-segments" class="seg-bar hp"></div>
+          <div class="hud-subrow">
+            <span id="hud-en-label">02 // ENERGY</span>
+            <span id="hud-en-text" class="cyan">EN 100 / 100</span>
+          </div>
+          <div id="hud-en-segments" class="seg-bar en"></div>
+          <div class="hud-status-row">
+            <span id="hud-shards" class="badge-chip">SHARDS: 0</span>
+            <span id="hud-shield-chip" class="badge-chip hidden">SHIELD READY [G]</span>
+            <span id="hud-emp-chip" class="badge-chip hidden">EMP READY [F]</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top Center: Boss Bar (hidden unless boss active) -->
+      <div id="hud-boss-wrap" class="hud-boss hidden">
+        <div class="hud-box boss-box">
+          <div class="hud-box-title">
+            <span id="hud-boss-name" class="amber">⚠ THE WARDEN // PHASE 01</span>
+            <span id="hud-boss-hp-text" class="mono-bright">1000 / 1000</span>
+          </div>
+          <div class="boss-track">
+            <div id="hud-boss-fill" class="boss-fill"></div>
+          </div>
+          <div id="hud-boss-status" class="mono-dim">ARMOR INTEGRITY NOMINAL</div>
+        </div>
+      </div>
+
+      <!-- Top Right: Weapon & Radar -->
+      <div class="hud-top-right">
+        <div class="hud-box weapon-box">
+          <div class="hud-box-title">
+            <span id="hud-weapon-name">PULSE PISTOL</span>
+            <span id="hud-switch-hint" class="cyan">[Q] SWITCH</span>
+          </div>
+          <div class="weapon-row">
+            <img id="hud-weapon-img" class="weapon-thumb" src="" alt="Weapon" />
+            <div class="ammo-col">
+              <div class="ammo-big"><span id="hud-ammo-cur">12</span><span class="ammo-max"> / <span id="hud-ammo-res">∞</span></span></div>
+              <div id="hud-reload-wrap" class="reload-bar hidden">
+                <div id="hud-reload-fill" class="reload-fill"></div>
+              </div>
+              <div id="hud-weapon-hint" class="mono-dim">[LMB] FIRE · [R] RELOAD</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-box obj-box">
+          <div class="hud-box-title">
+            <span id="hud-chapter-label">CH 01 // LANDING ZONE</span>
+            <span id="hud-map-hint" class="cyan">[M] MAP</span>
+          </div>
+          <div id="hud-objective" class="obj-text">Reach the Nova-7 landing perimeter.</div>
+          <div class="quick-tabs">
+            <button class="mini-btn" data-open="inventory">[I] GEAR</button>
+            <button class="mini-btn" data-open="map">[M] MAP</button>
+            <button class="mini-btn" data-open="archive">[J] LOGS</button>
+            <button class="mini-btn" data-open="lang">EN/हिं</button>
+            <button class="mini-btn" data-open="fullscreen">[F11]</button>
+            <button class="mini-btn" data-open="pause">[ESC]</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Center: Interaction Prompt & Timed Warning -->
+      <div id="hud-interact-prompt" class="interact-pill hidden">
+        <span class="keycap">E</span>
+        <span id="hud-interact-label">ACCESS TERMINAL</span>
+      </div>
+      <div id="hud-toast" class="toast-banner hidden"></div>
+      <div id="hud-timer-alert" class="timer-banner hidden">STABILITY CRITICAL: 00:45</div>
+
+      <!-- Dialogue Box -->
+      <div id="dialogue-box" class="dialogue-wrap hidden">
+        <div class="eclipse-panel dialogue-panel">
+          <div class="portrait-frame">
+            <img id="dlg-portrait" src="" alt="Speaker" />
+          </div>
+          <div class="dialogue-body">
+            <div class="dlg-header">
+              <span id="dlg-speaker" class="cyan">KAEL RYDER // RECON</span>
+              <div class="waveform" id="dlg-wave">
+                <span></span><span></span><span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+            <p id="dlg-text"></p>
+            <div id="dlg-footer-txt" class="dlg-footer">
+              <span class="mono-dim">[SPACE / CLICK] CONTINUE · [X] SKIP</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOUCH CONTROLS (Visible on touch devices or when enabled in settings) -->
+    <div id="touch-controls" class="hidden">
+      <div class="touch-left">
+        <button class="tbtn" data-key="left">◀</button>
+        <button class="tbtn" data-key="right">▶</button>
+      </div>
+      <div class="touch-right">
+        <div class="touch-row">
+          <button class="tbtn sm" data-key="interact">USE</button>
+          <button class="tbtn sm" data-key="scan">SCN</button>
+          <button class="tbtn sm" data-key="weapon">WPN</button>
+          <button class="tbtn sm" data-key="reload">RLD</button>
+          <button class="tbtn sm" data-key="pause">❚❚</button>
+        </div>
+        <div class="touch-row">
+          <button class="tbtn" data-key="dodge">DASH</button>
+          <button class="tbtn" data-key="shield">SHLD</button>
+          <button class="tbtn" data-key="melee">BLD</button>
+          <button class="tbtn" data-key="ability">EMP</button>
+          <button class="tbtn" data-key="jump">JUMP</button>
+          <button class="tbtn fire" data-key="fire">FIRE</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CINEMATIC / PROLOGUE / ENDING OVERLAY -->
+    <div id="cinematic-screen" class="overlay-screen">
+      <div class="cinematic-box eclipse-panel">
+        <div id="cin-eyebrow" class="panel-eyebrow">TRANSMISSION // ARCHIVE</div>
+        <div class="cin-img-wrap">
+          <img id="cin-image" src="" alt="Cinematic" />
+        </div>
+        <h2 id="cin-title" class="cin-title"></h2>
+        <p id="cin-caption" class="cin-caption"></p>
+        <div class="cin-actions">
+          <button id="cin-next" class="tac-btn primary">CONTINUE [SPACE]</button>
+          <button id="cin-skip" class="tac-btn">SKIP</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL PANELS: PAUSE / SETTINGS / CONTROLS / CHAPTERS / INVENTORY & UPGRADES / MAP / ARCHIVE / PUZZLE / HACK / DECISION / DEATH -->
+    <div id="modal-backdrop" class="overlay-screen">
+      <div id="modal-container" class="eclipse-panel modal-card"></div>
+    </div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
